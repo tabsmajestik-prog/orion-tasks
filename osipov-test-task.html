@@ -50,6 +50,21 @@ h1,h2,h3,h4{margin:0}
 .quote{border-left:3px solid var(--pri);background:var(--pri-bg);padding:12px 16px;border-radius:0 8px 8px 0;font-style:italic;color:var(--ink2)}
 .rej li{margin:8px 0}
 
+.jtbd{width:100%;border-collapse:collapse;font-size:13px}
+.jtbd th{text-align:left;color:var(--mut);font-weight:500;padding:6px 10px;border-bottom:1px solid var(--line)}
+.jtbd td{padding:9px 10px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+.jtbd td:first-child{font-weight:700;color:var(--ink);white-space:nowrap}
+.mainjob{font-size:16px;line-height:1.5;padding:14px 18px;border-radius:10px;background:var(--pri-bg);color:var(--ink);margin:8px 0 18px}
+.scn{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+.scn .sc{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.scn .sc h4{font-size:14px;margin-bottom:2px}
+.scn .sc .tr{font-size:12.5px;color:var(--mut);margin-bottom:8px}
+.scn ol{margin:0;padding-left:18px;font-size:13px}
+.scn li{margin:3px 0;color:var(--ink2)}
+.scn .ux{margin-top:8px;font-size:12.5px;color:var(--pri)}
+.ctx{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;font-size:13px;margin-bottom:6px}
+.ctx div{background:#fafbfc;border-radius:8px;padding:10px 14px;color:var(--ink2)}
+.ctx b{display:block;color:var(--ink);margin-bottom:2px}
 /* ---------- рамка прототипа ---------- */
 .frame{width:1440px;height:900px;background:var(--bg);border:1px solid #d5d9e0;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 12px 40px rgba(20,23,28,.08)}
 .howto{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:0 0 12px}
@@ -94,7 +109,25 @@ h1,h2,h3,h4{margin:0}
 /* главная */
 .hero{padding:8px 0 22px}
 .hero h1{font-size:26px;letter-spacing:-.01em}
-.hero p{color:var(--mut);margin:6px 0 18px}
+.hero h1{margin-bottom:18px}
+.hero .hint{color:var(--mut);margin:10px 0 0;font-size:13.5px}
+.hero .sugg{margin-top:16px}
+.chain{padding:16px 20px;margin-bottom:16px}
+.chain .lbl,.rel .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:10px}
+.cs{display:flex;align-items:stretch;gap:6px}
+.cst{flex:1;text-align:left;border:1px solid var(--line);background:#fafbfc;border-radius:8px;padding:10px 12px}
+.cst:hover{border-color:var(--pri)}
+.cst .k{font-size:12px;color:var(--mut)}
+.cst .v{font-weight:700;font-size:15px;margin:2px 0}
+.cst .s{font-size:12px;color:var(--ink2)}
+.cst.bad{background:var(--bad-bg);border-color:var(--bad-line)}
+.cst.bad .v{color:var(--bad)}
+.cs .arr{display:flex;align-items:center;color:var(--mut2);font-size:18px}
+.rel{padding:16px 20px;margin-bottom:16px}
+.rel .rb{display:flex;gap:8px;flex-wrap:wrap}
+.summary .lbl{display:flex;justify-content:space-between;align-items:center}
+.summary .cp{font-size:12.5px;text-transform:none;letter-spacing:0;font-weight:500}
+.savedst{display:flex;gap:8px;align-items:center}
 .askbox{display:flex;gap:8px;background:#fff;border:1.5px solid #cfd5df;border-radius:12px;padding:6px 6px 6px 16px;align-items:center}
 .askbox:focus-within{border-color:var(--pri);box-shadow:0 0 0 4px rgba(47,91,234,.12)}
 .askbox input{flex:1;border:0;outline:0;font-size:16px;padding:8px 0;background:transparent}
@@ -291,16 +324,50 @@ svg .na{font-size:11.5px;fill:#9a5b06}
 </header>
 
 <nav class="doc-nav">
+  <a href="#jtbd">0. Задачи пользователя</a>
   <a href="#proto">1. Прототип</a>
   <a href="#spec">2. Описание для разработки</a>
   <a href="#wish">3. Пожелание финансового директора</a>
   <a href="#rejected">4. Отклонённые варианты</a>
 </nav>
 
+<section class="sec" id="jtbd">
+  <h2>0. Задачи пользователя (JTBD) и сценарии</h2>
+  <div class="paper">
+    <div class="ctx">
+      <div><b>Кто</b>Финансовый директор группы из 6 компаний разных отраслей. Отвечает перед собственниками за деньги, налоги и риски группы.</div>
+      <div><b>Как сейчас</b>Типовые отчёты раз в месяц. Ответ на конкретный вопрос — через аналитиков за 2–3 рабочих дня. О проблеме часто узнаёт по её последствиям (пени).</div>
+      <div><b>Что мешает доверять новой системе</b>Страх принести собственникам неверную цифру: данные неоднородны — неполный период, устаревшие выгрузки, разовые операции.</div>
+    </div>
+    <div class="mainjob"><b>Главная работа:</b> когда в группе появляется финансовое отклонение, я хочу за минуты понять его причину и масштаб и быть уверенным в цифрах, чтобы принять решение и обосновать его перед собственниками и директорами компаний.</div>
+    <table class="jtbd">
+      <tr><th>Работа</th><th>Когда… хочу… чтобы…</th><th>Как поддержано в прототипе</th><th>Вопросы</th></tr>
+      <tr><td>Понять причину</td><td>Когда вижу отклонение, хочу видеть цепочку «причина → следствие», а не набор графиков, чтобы понять, на что влиять.</td><td>Краткий ответ первым; цепочка причин; выводы, привязанные к компаниям</td><td>1, 4</td></tr>
+      <tr><td>Доверять цифрам</td><td>Когда несу цифру собственнику, хочу за один клик увидеть, откуда она и насколько полны данные, чтобы не ошибиться публично.</td><td>«На чём основано» с подсветкой ячеек; плашка ограничений; метки «учёт» / «сведения компании»</td><td>все</td></tr>
+      <tr><td>Сравнивать корректно</td><td>Когда сравниваю периоды и компании, хочу, чтобы несопоставимое не смешивалось, чтобы не сделать ложный вывод.</td><td>Агро вне сравнения, разовый платёж Пром отдельно, явное определение метрики, переключатели</td><td>2, 3</td></tr>
+      <tr><td>Узнать заранее</td><td>Когда открываю систему, хочу сразу видеть, где горит, чтобы не узнавать о проблеме из требования об уплате пеней.</td><td>Сигналы на главной с переходом к разбору</td><td>главная, 5</td></tr>
+      <tr><td>Перейти к решению</td><td>Когда причина понятна, хочу видеть варианты и их цену, чтобы выбрать и поручить.</td><td>«Варианты действий»: основание, эффект, риски; «Взять в работу» / «Передать»</td><td>1, 5</td></tr>
+      <tr><td>Держать на контроле</td><td>Когда вопрос важен, хочу сохранить ответ и делиться им, чтобы не спрашивать заново и не пересказывать коллегам.</td><td>Сохранение без ухода с ответа; автообновление; доступ; «Скопировать с оговорками»</td><td>все</td></tr>
+    </table>
+    <h3 style="margin-top:22px">Ключевые сценарии</h3>
+    <div class="scn">
+      <div class="sc"><h4>А. «Пришло требование об уплате пеней»</h4><div class="tr">Реактивный · работы: причина, доверие, решение</div>
+        <ol><li>Главная → «Сколько пеней заплатила группа…»</li><li>Видит «не менее 2,7 млн ₽» и почему «не менее»</li><li>«На чём основано» → ячейки пеней и уплаты</li><li>«Что ещё спросить» → «Почему не хватило средств»</li><li>Цепочка причин: отсрочка «Меридиану» → ДЗ → налоги → пени</li><li>Вариант «Резервировать под налоги» → «Передать»</li><li>Сохраняет отчёт, остаётся в ответе</li></ol>
+        <div class="ux">UX: связанные вопросы, цепочка причин, сохранение без ухода</div></div>
+      <div class="sc"><h4>Б. «Утренний обзор»</h4><div class="tr">Проактивный · работы: узнать заранее, решение</div>
+        <ol><li>Главная → сигнал «ДЗ выросла на 339 млн ₽»</li><li>«Разобраться» → ответ на вопрос 1</li><li>Просматривает варианты, берёт один в работу</li><li>Сигнал «Кто ещё зависит» → вопрос 5</li><li>Видит, что данные о покупателях есть по 2 из 6 компаний</li><li>Сигнал Агро → «Запросить данные»</li></ol>
+        <div class="ux">UX: сигнал → разбор → действие, без формулировки вопроса</div></div>
+      <div class="sc"><h4>В. «Подготовка к совету директоров»</h4><div class="tr">Плановый · работы: сравнение, доверие, контроль</div>
+        <ol><li>«Сравни выручку за II и III кварталы»</li><li>Пробует «Включи Вектор-Агро» → предупреждение, возвращает</li><li>«Скопировать с оговорками» → в письмо собственникам</li><li>Сохраняет с доступом «Аналитики группы»</li><li>Перед советом открывает отчёт → «Обновить данные»</li></ol>
+        <div class="ux">UX: копирование вместе с оговорками, отчёт хранит параметры</div></div>
+    </div>
+  </div>
+</section>
+
 <section class="sec" id="proto">
   <h2>1. Прототип</h2>
   <div class="howto">
-    <span><b>Спросить:</b> подсказка, сигнал на главной или свой текст в строке</span>
+    <span><b>Узнать:</b> подсказка, сигнал на главной или свой текст в строке</span>
     <span><b>Основание:</b> кнопка «На чём основано» у вывода или «i» у показателя</span>
     <span><b>Уточнить:</b> подсказки или текст в панели справа, например «только торговые компании», «включи Агро», «в рублях», «сравни с прошлым годом»</span>
     <span><b>Сохранить:</b> «Сохранить как отчёт» — отчёт появится в «Моих отчётах» рядом с типовыми</span>
@@ -315,7 +382,7 @@ svg .na{font-size:11.5px;fill:#9a5b06}
       <h3>Экраны (5)</h3>
       <ol>
         <li><b>Отчёты</b> — строка вопроса и 5 подсказок, «Мои отчёты» и типовые в одном списке, сигналы о рисках и качестве данных.</li>
-        <li><b>Ответ</b> — общий макет для всех вопросов: краткий ответ → 4 показателя → график → выводы → варианты действий (если есть причина) → методика. Справа диалог уточнений.</li>
+        <li><b>Ответ</b> — общий макет: краткий ответ (+ «Скопировать с оговорками») → цепочка причин (для «почему»-вопросов) → 4 показателя → график → выводы → варианты действий → «Что ещё спросить» → методика. Справа диалог уточнений.</li>
         <li><b>Основание вывода</b> (боковая панель) — формула, исходные строки с подсвеченными ячейками, текстовые сведения, отметки о качестве, источник и дата.</li>
         <li><b>Сохранение отчёта</b> (модальное окно) — название, автообновление, получатели.</li>
         <li><b>Сохранённый отчёт</b> — ответ без диалога, параметры, версии, «Обновить», «Поделиться», «Уточнить в диалоге».</li>
@@ -348,7 +415,7 @@ svg .na{font-size:11.5px;fill:#9a5b06}
     </div>
     <div class="blk">
       <h3>Сохранённый отчёт</h3>
-      Хранит <b>вопрос + параметры уточнений</b>, а не снимок. При обновлении пересчитывается; каждая версия сохраняется с датой; получатели видят те же основания. Название обязательно (1–120 символов).
+      Сохранение не уводит с ответа: кнопка меняется на «✓ Сохранено · Открыть отчёт», пока параметры не изменились. Хранит <b>вопрос + параметры уточнений</b>, а не снимок. При обновлении пересчитывается; каждая версия сохраняется с датой; получатели видят те же основания. Название обязательно (1–120 символов).
     </div>
     <div class="blk">
       <h3>Критерии готовности</h3>
@@ -567,6 +634,12 @@ function bQ1(o){
   title:QS[0].text,scope:'6 компаний · II–III кв. 2026',
   warns:dqWarn(ids,{agro:'Это не меняет вывод: у Агро налоги уплачены в срок.'}),
   summary:'Выручка выросла, но <b>'+fmt(gap)+M+' из неё не поступили деньгами</b> — они осели в дебиторской задолженности. '+share+' % этого прироста — <b>Вектор-Торг (+'+dT+')</b> и <b>Вектор-Строй (+'+dS+')</b>, у обеих компаний ключевой покупатель — <b>ООО «Меридиан»</b>, которому с июля дают отсрочку 90 дней вместо 30. Именно эти две компании не уплатили в срок <b>'+fmt(late)+M+'</b> налогов. Рост налогов Вектор-Пром к нехватке не относится: это плановый разовый платёж, уплачен в срок.',
+  chain:[
+   {k:'Причина',v:'Отсрочка 90 дней',s:'ООО «Меридиан», с июля вместо 30',ev:evT},
+   {k:'Деньги не пришли',v:fmt(gap)+M,s:'рост ДЗ: Торг +'+dT+', Строй +'+dS,ev:evGap,tone:'bad'},
+   {k:'Не хватило на налоги',v:fmt(late)+M,s:'не в срок: Торг 33, Строй 16',ev:evLate,tone:'bad'},
+   {k:'Последствие',v:fmt(PEN,1)+M+' пеней',s:'не менее: Агро без сентября',ev:evLate,tone:'bad'}
+  ],
   kpis:[
    {l:'Выручка III кв., сопоставимо',v:fmt(cR3),u:'млн ₽',s:sg(cR3-cR2)+' ('+sg((cR3-cR2)/cR2*100,1)+' %) к II кв., без Агро',ev:evRev},
    {l:'Не поступило деньгами',v:fmt(gap),u:'млн ₽',s:'= рост ДЗ: '+fmt(A2)+' → '+fmt(A3),ev:evGap,tone:'bad'},
@@ -646,7 +719,7 @@ function bQ2(o){
  }
  if(ids.indexOf('agro')>=0)fs.push({t:'Вектор-Агро: III кв. — только июль–август. Доля в выручке сравнима ('+fmt(data.filter(function(d){return d.c.partial})[0].s2,1)+' % → '+fmt(data.filter(function(d){return d.c.partial})[0].s3,1)+' %), рубли — нет: исключены из сравнения.',ev:mk(data.filter(function(d){return d.c.partial})[0]),k:'Ограничение данных',tone:'warn'});
  var full=data.filter(function(d){return !d.c.partial}),tot2=full.reduce(function(s,d){return s+d.c.t2},0),tot3=full.reduce(function(s,d){return s+d.t3n},0);
- var chips=[share?'Покажи в рублях':'Покажи в доле от выручки',o.oneoff?'Без разового платежа Пром':'С учётом разового платежа Пром','Только торговые компании','Сравни с прошлым годом'];
+ var chips=[share?'Покажи в рублях':'Покажи в доле от выручки'].concat(hasP?[o.oneoff?'Без разового платежа Пром':'С учётом разового платежа Пром']:[]).concat(['Только торговые компании','Сравни с прошлым годом']);
  return {
   title:QS[1].text,scope:set.length+' '+(set.length===1?'компания':'компании')+' · II–III кв. 2026',
   warns:dqWarn(ids,{agro:'Рост в рублях по Агро не сравнивается, доля в выручке — сравнивается.',prom:hasP?('<b>Вектор-Пром:</b> '+(o.oneoff?'в расчёт включён':'из расчёта исключён')+' разовый платёж 38 млн ₽ (погашение отсрочки 2025 г.).'):null}),
@@ -860,8 +933,9 @@ function home(){
   {c:'#f59e0b',t:'Вектор-Логистик: данные не обновлялись 12 дней',b:'Последнее обновление — 24.11.2026. Выводы с этими данными помечаются.',a:'<button class="btn sm" data-a="req" data-n="Вектор-Логистик">Запросить обновление</button>'}
  ].map(function(a){return '<div class="al"><div class="ah"><span class="dot" style="background:'+a.c+'"></span><div class="at">'+a.t+'</div></div><div class="ab">'+a.b+'</div><div class="acts">'+a.a+'</div></div>'}).join('');
  return '<div class="body"><div class="main scroll"><div class="wrap">'+
-  '<div class="hero"><h1>Добрый день! Что хотите узнать о финансах группы?</h1><p>Задайте вопрос своими словами — система подберёт показатели, построит ответ и покажет, на каких данных основан каждый вывод.</p>'+
-  '<div class="askbox"><input id="ask" placeholder="Например: сравни выручку группы за II и III кварталы" autocomplete="off"><button class="btn pri" data-a="askfree">Спросить</button></div>'+
+  '<div class="hero"><h1>Здравствуйте, что хотите узнать о финансах?</h1>'+
+  '<div class="askbox"><input id="ask" placeholder="Например: сравни выручку группы за II и III кварталы" autocomplete="off"><button class="btn pri" data-a="askfree">Узнать</button></div>'+
+  '<p class="hint">Задайте вопрос своими словами — ассистент подберёт ответ и покажет, на каких данных основан каждый вывод.</p>'+
   (S.homeMsg?'<div class="homemsg">'+S.homeMsg+'</div>':'')+
   '<div class="sugg">'+QS.map(function(q){return '<button class="chip q" data-a="ask" data-q="'+q.id+'">'+esc(q.text)+'</button>'}).join('')+'</div></div>'+
   '<div class="homegrid"><div>'+
@@ -880,10 +954,12 @@ function loadingView(){
  ['Подбираю показатели: выручка, поступления, ДЗ, налоги','Проверяю качество данных: полнота периода, актуальность','Считаю и сверяю итоги по компаниям','Формулирую выводы и привязываю их к данным'].map(function(s){return '<div class="step"><i></i>'+s+'</div>'}).join('')+'</div></div>';
 }
 
-function answerBody(A,mode){
+var REL={q1:['q4','q5'],q2:['q1','q3'],q3:['q1','q2'],q4:['q1','q5'],q5:['q1','q4']};
+function answerBody(A,qid){
  var h='';
  if(A.warns&&A.warns.length)h+='<div class="dq">'+A.warns.filter(Boolean).map(function(w){return '<div class="r"><span>⚠</span><div>'+w+'</div></div>'}).join('')+'</div>';
- h+='<div class="card summary"><div class="lbl">Краткий ответ</div><div class="txt">'+A.summary+'</div></div>';
+ h+='<div class="card summary"><div class="lbl">Краткий ответ<button class="link cp" data-a="copy">Скопировать с оговорками</button></div><div class="txt">'+A.summary+'</div></div>';
+ if(A.chain)h+='<div class="card chain"><div class="lbl">Цепочка причин</div><div class="cs">'+A.chain.map(function(c,i){return (i?'<div class="arr">→</div>':'')+'<button class="cst '+(c.tone||'')+'" data-a="ev" data-ev="'+E(c.ev)+'" title="На чём основано"><div class="k">'+c.k+'</div><div class="v">'+c.v+'</div><div class="s">'+c.s+'</div></button>'}).join('')+'</div></div>';
  h+='<div class="kpis">'+A.kpis.map(function(k){return '<div class="card kpi '+(k.tone||'')+'"><button class="evb" title="На чём основано" data-a="ev" data-ev="'+E(k.ev)+'">i</button><div class="l">'+k.l+'</div><div class="v">'+k.v+(k.u?' <small>'+k.u+'</small>':'')+'</div><div class="s">'+k.s+'</div></div>'}).join('')+'</div>';
  h+='<div class="card chart"><div class="ch"><div class="ct">'+A.chart.t+'</div><div class="legend">'+A.chart.legend.map(function(l){return '<span><i class="'+(l.hatch?'hatch':l.dash?'dash':'')+'" style="'+(l.c?'background:'+l.c:'')+'"></i>'+l.n+'</span>'}).join('')+'</div></div>'+A.chart.svg+(A.chart.note?'<div class="note">'+A.chart.note+'</div>':'')+'</div>';
  h+='<div class="card findings"><div class="fh">Выводы</div>'+A.findings.map(function(f,i){return '<div class="fnd"><div class="n '+(f.tone||'')+'">'+(i+1)+'</div><div class="x">'+f.t+'<div class="src"><span class="tag '+(f.k==='Ограничение данных'?'warn':'')+'">'+f.k+'</span></div></div><button class="btn sm ghost go" data-a="ev" data-ev="'+E(f.ev)+'">На чём основано →</button></div>'}).join('')+'</div>';
@@ -892,6 +968,7 @@ function answerBody(A,mode){
   A.options.map(function(op){var st=S.taken[op.id];return '<div class="opt"><div><div class="ot">'+op.t+'</div><dl><dt>Основание</dt><dd>'+op.why+' <button class="link" data-a="ev" data-ev="'+E(op.ev)+'">данные</button></dd><dt>Эффект</dt><dd>'+op.eff+'</dd><dt>Риски</dt><dd>'+op.risk+'</dd></dl></div><div class="oa">'+
    (st?'<div class="state">✓ '+st+'</div><button class="btn sm" data-a="untake" data-id="'+op.id+'">Отменить</button>':'<button class="btn sm" data-a="take" data-id="'+op.id+'">Взять в работу</button><button class="btn sm ghost" data-a="handoff" data-id="'+op.id+'">Передать коммерческому директору</button>')+'</div></div>'}).join('')+'</div>';
  }
+ if(REL[qid])h+='<div class="card rel"><div class="lbl">Что ещё спросить</div><div class="rb">'+REL[qid].map(function(q){var x=QS.filter(function(y){return y.id===q})[0];return '<button class="chip" data-a="ask" data-q="'+q+'">'+esc(x.text)+'</button>'}).join('')+'</div></div>';
  h+='<div class="method">'+A.method+'</div>';
  return h;
 }
@@ -901,16 +978,27 @@ function answer(){
  var A=BUILD[S.qid](S.o),lb=labels(S.qid,S.o);
  return '<div class="body"><div class="main scroll"><div class="wrap">'+
   '<div class="crumb"><button class="link" data-a="home">← Отчёты</button></div>'+
-  '<div class="anshead"><h1>'+esc(A.title)+'</h1><button class="btn pri" data-a="save">Сохранить как отчёт</button></div>'+
+  '<div class="anshead"><h1>'+esc(A.title)+'</h1>'+saveCtl()+'</div>'+
   '<div class="scopebar"><span>'+A.scope+'</span>'+lb.map(function(l){return '<span class="refchip">'+esc(l)+'</span>'}).join('')+(lb.length?'<button class="link" data-a="cmd" data-cmd="Сбросить уточнения">Сбросить</button>':'')+'</div>'+
-  '<div class="'+(S.flash?'flash':'')+'">'+answerBody(A)+'</div>'+
+  '<div class="'+(S.flash?'flash':'')+'">'+answerBody(A,S.qid)+'</div>'+
  '</div></div>'+dialog(false,A)+'</div>';
 }
 
+function curKey(){return S.qid+'|'+JSON.stringify(S.o)}
+function saveCtl(){
+ var k=curKey(),r=S.saved.filter(function(x){return x.key===k})[0];
+ if(r)return '<div class="savedst"><span class="tag ok">✓ Сохранено в «Мои отчёты»</span><button class="btn" data-a="open" data-id="'+r.id+'">Открыть отчёт</button></div>';
+ return '<button class="btn pri" data-a="save">Сохранить как отчёт</button>';
+}
+function curA(){if(S.screen==='report'){var r=S.saved.filter(function(x){return x.id===S.report})[0];return BUILD[r.qid](r.o)}return BUILD[S.qid](S.o)}
+function copyText(t){
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).catch(function(){})}
+ else{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta)}
+}
 function dialog(busy,A){
  return '<aside class="dlg"><div class="dh"><b>Уточнить ответ</b><span class="tag">диалог</span></div>'+
- '<div class="msgs scroll" id="msgs">'+S.msgs.map(function(m){return '<div class="m '+m.w+(m.no?' no':'')+'">'+(m.w==='s'?'<div class="who">Система</div>':'')+m.t+'</div>'}).join('')+
- (busy?'<div class="m s"><div class="who">Система</div>Готовлю ответ…</div>':'')+'</div>'+
+ '<div class="msgs scroll" id="msgs">'+S.msgs.map(function(m){return '<div class="m '+m.w+(m.no?' no':'')+'">'+(m.w==='s'?'<div class="who">Ассистент</div>':'')+m.t+'</div>'}).join('')+
+ (busy?'<div class="m s"><div class="who">Ассистент</div>Готовлю ответ…</div>':'')+'</div>'+
  (A?'<div class="dchips"><div class="cap">Подсказки</div>'+A.chips.map(function(c){return '<button class="chip" data-a="cmd" data-cmd="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>':'')+
  '<div class="din"><input id="refine" placeholder="Например: только торговые компании" '+(busy?'disabled':'')+' autocomplete="off"><button class="btn pri" data-a="send" '+(busy?'disabled':'')+'>→</button></div></aside>';
 }
@@ -923,7 +1011,7 @@ function report(){
   '<div class="crumb"><button class="link" data-a="home">← Отчёты</button> / Мои отчёты</div>'+
   '<div class="anshead"><h1>'+esc(r.name)+'</h1><span class="tag pri">Мой отчёт</span></div>'+
   '<div class="scopebar"><span>Вопрос: «'+esc(QS.filter(function(q){return q.id===r.qid})[0].text)+'»</span>'+lb.map(function(l){return '<span class="refchip">'+esc(l)+'</span>'}).join('')+'</div>'+
-  '<div class="'+(S.flash?'flash':'')+'">'+answerBody(A)+'</div>'+
+  '<div class="'+(S.flash?'flash':'')+'">'+answerBody(A,r.qid)+'</div>'+
  '</div></div>'+
  '<aside class="rmeta scroll"><h4>Действия</h4><div class="btns"><button class="btn pri" data-a="refresh">Обновить данные</button><button class="btn" data-a="todlg">Уточнить в диалоге</button><button class="btn" data-a="share">Поделиться</button></div>'+
  '<h4>Параметры</h4><dl class="kv"><dt>Создан</dt><dd>'+r.created+'</dd><dt>Обновлён</dt><dd>'+(r.updated||r.created)+'</dd><dt>Обновление</dt><dd>'+(r.auto?'автоматически при поступлении данных':'вручную')+'</dd><dt>Доступ</dt><dd>'+(r.rec.length?esc(r.rec.join(', ')):'только вы')+'</dd><dt>Уточнения</dt><dd>'+(lb.length?esc(lb.join('; ')):'нет')+'</dd></dl>'+
@@ -993,7 +1081,7 @@ function doRefine(text){
  if(res.go){S.msgs.push({w:'s',t:res.r});render();var keepMsgs=S.msgs.slice();setTimeout(function(){ask(res.go,QS.filter(function(x){return x.id===res.go})[0].text)},500);return}
  if(res.no){S.msgs.push({w:'s',t:res.r,no:true});render();return}
  var A=BUILD[S.qid](S.o);
- S.msgs.push({w:'s',t:res.r+' <br><br><b>Обновлённый ответ:</b> '+strip(A.summary).split('. ')[0]+'.'});
+ S.msgs.push({w:'s',t:res.r+' <br><br><b>Обновлённый ответ:</b> '+strip(A.summary).split('. ')[0].replace(/\.+$/,'')+'.'});
  S.flash=true;render();
 }
 
@@ -1014,11 +1102,13 @@ app.addEventListener('click',function(e){
   var nm=$('#rname').value.trim();S.modal.name=nm;S.modal.auto=$('#rauto').checked;S.modal.rec=[].slice.call(app.querySelectorAll('.rrec:checked')).map(function(x){return x.value});
   if(!nm){S.modal.err='Введите название отчёта';render();return}
   var id='r'+Date.now();
-  S.saved.unshift({id:id,name:nm,qid:S.qid,o:JSON.parse(JSON.stringify(S.o)),created:'06.12.2026',auto:S.modal.auto,rec:S.modal.rec,versions:['06.12.2026 — создан']});persist();
-  S.modal=null;S.newId=id;S.screen='home';S.reset=true;toast('Отчёт «'+esc(nm)+'» сохранён в «Мои отчёты»','open-new','Открыть');render();
+  S.saved.unshift({id:id,key:curKey(),name:nm,qid:S.qid,o:JSON.parse(JSON.stringify(S.o)),created:'06.12.2026',auto:S.modal.auto,rec:S.modal.rec,versions:['06.12.2026 — создан']});persist();
+  S.msgs.push({w:'s',t:'Сохранил отчёт «'+esc(nm)+'» в «Мои отчёты»'+(S.modal.auto?' — он обновится, когда поступят данные Вектор-Агро и Вектор-Логистик':'')+'. Можно продолжать уточнять: новый вариант сохраняется отдельно.'});
+  S.modal=null;S.newId=id;toast('Отчёт сохранён в «Мои отчёты» рядом с типовыми','home','Перейти к отчётам');render();
  }
  else if(a==='open'){S.report=el.dataset.id;S.screen='report';S.reset=true;S.drawer=null;render()}
  else if(a==='open-new'){S.report=S.newId;S.screen='report';S.reset=true;S.toast=null;render()}
+ else if(a==='copy'){var A2=curA();var t=strip(A2.title)+'\n\n'+strip(A2.summary)+((A2.warns||[]).filter(Boolean).length?'\n\nОговорки о данных:\n— '+(A2.warns||[]).filter(Boolean).map(strip).join('\n— '):'')+'\n\nИсточник: данные учёта компаний группы «Вектор», II–III кв. 2026; состояние на 06.12.2026.';copyText(t);toast('Краткий ответ скопирован вместе с оговорками о данных');render()}
  else if(a==='typical'){toast('Типовые отчёты открываются в текущей системе отчётности — без изменений.');render()}
  else if(a==='req'){toast('Запрос на обновление данных «'+esc(el.dataset.n)+'» отправлен ответственному за учёт.');render()}
  else if(a==='take'){S.taken[el.dataset.id]='В работе · ответственный: вы';toast('Вариант взят в работу. Он появится в задачах со ссылкой на этот ответ.');render()}
