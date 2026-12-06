@@ -72,13 +72,13 @@ function SectionHead({ title, count, desc, action }) {
 }
 
 function Signals({ onAsk }) {
+  const SHOW = 3
   const [all, setAll] = React.useState(false)
-  const hidden = ALERTS.filter(a => a.tone !== 'bad').length
-  const list = all ? ALERTS : ALERTS.filter(a => a.tone === 'bad')
+  const hidden = Math.max(0, ALERTS.length - SHOW)
+  const list = all ? ALERTS : ALERTS.slice(0, SHOW)
   return (
     <section className="alerts">
-      <SectionHead title="Обратите внимание" desc="Сигналы показывают отклонения и их причины. Решение о действиях принимаете вы."
-        action={<Button variant="link" size="sm" className="h-auto p-0" onClick={() => setAll(!all)}>{all ? 'Свернуть' : `Показать ещё ${hidden}`}</Button>} />
+      <SectionHead title="Обратите внимание" desc="Сигналы показывают отклонения и их причины. Решение о действиях принимаете вы." />
       <div className="grid gap-3">
         {list.map(a => (
           <Card key={a.t} className="signal py-4 gap-0 px-5" title={a.src}>
@@ -87,9 +87,9 @@ function Signals({ onAsk }) {
               <div className="flex-1 min-w-0">
                 <div className="font-semibold leading-snug">{a.t}</div>
                 <p className="text-[13px] text-muted-foreground mt-1">{a.sub}</p>
-                <div className="flex items-center gap-4 mt-3">
+                <div className="flex items-center gap-2 mt-3.5">
                   {a.acts.map(x => (
-                    <Button key={x.l} variant="link" size="sm" className={cn('h-auto p-0 has-[>svg]:px-0', !x.primary && 'text-foreground/70')}
+                    <Button key={x.l} variant={x.primary ? 'default' : 'outline'} size="sm"
                       onClick={() => x.q ? onAsk(x.q) : toast(`Запрос на обновление данных «${x.req}» отправлен ответственному за учёт.`)}>
                       {x.l}{x.primary && <ArrowRight />}
                     </Button>
@@ -99,6 +99,11 @@ function Signals({ onAsk }) {
             </div>
           </Card>
         ))}
+        {hidden > 0 && (
+          <Button variant="outline" className="w-full bg-background more-signals" onClick={() => setAll(!all)}>
+            {all ? 'Свернуть' : `Показать ещё ${hidden}`}
+          </Button>
+        )}
       </div>
     </section>
   )
@@ -109,7 +114,7 @@ function Home({ saved, newId, onAsk, onAskFree, onOpen, homeMsg }) {
   return (
     <div className="flex-1 overflow-auto bg-muted/40">
       <div className="max-w-[1180px] mx-auto px-10 pt-12 pb-20">
-        <h1 className="text-[26px] font-bold tracking-tight mb-8">Здравствуйте, что хотите узнать о финансах?</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight mb-8">Здравствуйте, что хотите узнать о финансах?</h1>
         <form onSubmit={e => { e.preventDefault(); onAskFree(q) }} className="flex gap-2 rounded-xl border-[1.5px] border-input bg-background p-1.5 pl-4 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15">
           <input id="ask" value={q} onChange={e => setQ(e.target.value)} placeholder="Например: сравни выручку группы за II и III кварталы" autoComplete="off" className="flex-1 bg-transparent outline-none text-base" />
           <Button type="submit" size="lg">Узнать</Button>
