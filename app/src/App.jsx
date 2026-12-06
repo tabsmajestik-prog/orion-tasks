@@ -53,7 +53,7 @@ function TopBar({ onHome, active }) {
 
 /* ====================== Главная ====================== */
 const ALERTS = [
-  { tone: 'bad', t: '339 млн ₽ выручки не пришли деньгами', sub: 'Долг покупателей вырос, 69 % — у Вектор-Торг. Главный должник — ООО «Меридиан»', src: 'Основано на дебиторке на 30.06 и 30.09', acts: [{ l: 'Разобраться', q: 'q1', primary: true }, { l: 'Кто ещё зависит', q: 'q5' }] },
+  { tone: 'bad', t: '339 млн ₽ выручки не пришли деньгами', sub: 'Долг покупателей вырос, 69 % — у Вектор-Торг. Главный должник — ООО «Меридиан»', src: 'Основано на дебиторке на 30.06 и 30.09', acts: [{ l: 'Подробнее', q: 'q1', primary: true }, { l: 'Кто ещё зависит', q: 'q5' }] },
   { tone: 'bad', t: '49 млн ₽ налогов уплачено с опозданием', sub: 'Пени — 2,7 млн ₽. Опоздали Вектор-Торг и Вектор-Строй', src: 'Основано на налогах к уплате и уплаченных за III кв.', acts: [{ l: 'Посмотреть причины', q: 'q4', primary: true }] },
   { tone: 'warn', t: 'Вектор-Агро: нет данных за сентябрь', sub: 'В сравнениях кварталов Агро показываем отдельно', src: 'По III кварталу есть только июль и август', acts: [{ l: 'Запросить данные', req: 'Вектор-Агро' }] },
   { tone: 'warn', t: 'Вектор-Логистик: данные устарели на 12 дней', sub: 'Выводы с этими цифрами помечаем', src: 'Последнее обновление — 24.11.2026', acts: [{ l: 'Запросить обновление', req: 'Вектор-Логистик' }] },
@@ -78,7 +78,7 @@ function Signals({ onAsk }) {
   const list = all ? ALERTS : ALERTS.slice(0, SHOW)
   return (
     <section className="alerts">
-      <SectionHead title="Обратите внимание" desc="Сигналы показывают отклонения и их причины. Решение о действиях принимаете вы." />
+      <SectionHead title="Обратите внимание" desc="Отклонения и их причины. Что с этим делать — решаете вы." />
       <div className="grid gap-3">
         {list.map(a => (
           <Card key={a.t} className="signal py-4 gap-0 px-5" title={a.src}>
@@ -100,7 +100,7 @@ function Signals({ onAsk }) {
           </Card>
         ))}
         {hidden > 0 && (
-          <Button variant="outline" className="w-full bg-background more-signals" onClick={() => setAll(!all)}>
+          <Button variant="link" size="sm" className="h-auto p-0 justify-self-start more-signals" onClick={() => setAll(!all)}>
             {all ? 'Свернуть' : `Показать ещё ${hidden}`}
           </Button>
         )}
