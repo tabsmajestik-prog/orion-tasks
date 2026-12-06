@@ -142,6 +142,60 @@ function EvButton({ ev, onEv }) {
   )
 }
 
+/* Цепочка причин — горизонтальный визард: шаги сверху, подробности выбранного шага снизу */
+function CauseWizard({ chain, onEv }) {
+  const [cur, setCur] = React.useState(0)
+  React.useEffect(() => setCur(0), [chain])
+  const c = chain[cur]
+  const last = chain.length - 1
+  return (
+    <Card className="gap-4 cause-wizard">
+      <CardHeader className="flex flex-row items-center justify-between">
+        <CardTitle className="text-xs uppercase tracking-wider text-muted-foreground">Цепочка причин</CardTitle>
+        <span className="text-xs text-muted-foreground">Шаг {cur + 1} из {chain.length}</span>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <ol className="grid" style={{ gridTemplateColumns: `repeat(${chain.length}, minmax(0, 1fr))` }}>
+          {chain.map((st, i) => {
+            const done = i < cur, active = i === cur
+            return (
+              <li key={i} className="relative flex flex-col items-center text-center px-2">
+                {i < last && <span aria-hidden className={cn('absolute top-4 left-1/2 w-full h-0.5 rounded-full', i < cur ? 'bg-primary' : 'bg-border')} />}
+                <button type="button" onClick={() => setCur(i)} aria-current={active ? 'step' : undefined} aria-label={'Шаг ' + (i + 1) + ': ' + st.k}
+                  className="wz-step group relative z-10 flex flex-col items-center gap-1.5 cursor-pointer rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  <span className={cn('grid place-items-center size-8 rounded-full border-2 text-sm font-semibold transition-colors',
+                    active ? 'bg-primary border-primary text-primary-foreground ring-4 ring-primary/15'
+                      : done ? 'bg-primary/10 border-primary text-primary' : 'bg-card border-border text-muted-foreground group-hover:border-primary/60')}>
+                    {done ? <Check className="size-4" /> : i + 1}
+                  </span>
+                  <span className={cn('text-xs', active ? 'text-foreground font-semibold' : 'text-muted-foreground')}>{st.k}</span>
+                  <span className={cn('text-[13px] font-bold leading-tight', st.tone === 'bad' ? 'text-destructive' : 'text-foreground', !active && 'opacity-70')}>{st.v}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+        <div key={cur} className={cn('wz-in rounded-lg border px-4 py-3.5 flex items-center gap-4', c.tone === 'bad' ? 'bg-destructive/5 border-destructive/20' : 'bg-muted/50')}>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs text-muted-foreground">{cur + 1}. {c.k}</div>
+            <div className={cn('font-bold text-lg my-0.5', c.tone === 'bad' && 'text-destructive')}>{c.v}</div>
+            <div className="text-sm text-foreground/80">{c.s}</div>
+            <button type="button" onClick={() => onEv(c.ev)} className="chain-step mt-1.5 text-sm text-primary hover:underline cursor-pointer inline-flex items-center gap-1">
+              На чём основано <ArrowRight className="size-3.5" />
+            </button>
+          </div>
+          <div className="flex gap-2 flex-none">
+            <Button variant="outline" size="sm" disabled={cur === 0} onClick={() => setCur(cur - 1)}><ArrowLeft /> Назад</Button>
+            {cur < last
+              ? <Button size="sm" onClick={() => setCur(cur + 1)}>Далее <ArrowRight /></Button>
+              : <Button variant="outline" size="sm" onClick={() => setCur(0)}>С начала</Button>}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 function AnswerBody({ A, qid, onEv, onAsk, taken, onTake, flashKey }) {
   const warns = (A.warns || []).filter(Boolean)
   const copy = () => {
@@ -166,23 +220,7 @@ function AnswerBody({ A, qid, onEv, onAsk, taken, onTake, flashKey }) {
         <CardContent><Rich as="p" className="text-[17px] leading-relaxed summary-txt" html={A.summary} /></CardContent>
       </Card>
 
-      {A.chain && (
-        <Card className="gap-3">
-          <CardHeader><CardTitle className="text-xs uppercase tracking-wider text-muted-foreground">Цепочка причин</CardTitle></CardHeader>
-          <CardContent className="flex items-stretch gap-1.5">
-            {A.chain.map((c, i) => (
-              <React.Fragment key={i}>
-                {i > 0 && <ArrowRight className="size-4 self-center text-muted-foreground flex-none" />}
-                <button onClick={() => onEv(c.ev)} title="На чём основано" className={cn('chain-step flex-1 text-left rounded-lg border px-3 py-2.5 cursor-pointer hover:border-primary transition-colors', c.tone === 'bad' ? 'bg-destructive/5 border-destructive/25' : 'bg-muted/50')}>
-                  <div className="text-xs text-muted-foreground">{c.k}</div>
-                  <div className={cn('font-bold text-[15px] my-0.5', c.tone === 'bad' && 'text-destructive')}>{c.v}</div>
-                  <div className="text-xs text-foreground/75">{c.s}</div>
-                </button>
-              </React.Fragment>
-            ))}
-          </CardContent>
-        </Card>
-      )}
+      {A.chain && <CauseWizard chain={A.chain} onEv={onEv} />}
 
       <div className="grid grid-cols-4 gap-3">
         {A.kpis.map((k, i) => (
