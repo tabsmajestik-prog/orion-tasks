@@ -89,7 +89,7 @@ function Signals({ onAsk }) {
                 <p className="text-[13px] text-muted-foreground mt-1">{a.sub}</p>
                 <div className="flex items-center gap-2 mt-3.5">
                   {a.acts.map((x, j) => (
-                    <Button key={x.l} variant={j === 0 ? 'secondary' : 'outline'} size="sm"
+                    <Button key={x.l} variant={j === 0 ? 'outline' : 'ghost'} size="sm"
                       onClick={() => x.q ? onAsk(x.q) : toast(`Запрос на обновление данных «${x.req}» отправлен ответственному за учёт.`)}>
                       {x.l}{x.primary && <ArrowRight />}
                     </Button>
