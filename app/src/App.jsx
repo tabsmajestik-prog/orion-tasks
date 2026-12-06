@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { toast } from 'sonner'
 import {
-  ArrowLeft, ArrowRight, BarChart3, Check, ClipboardCopy, FileText, Info, Loader2, RefreshCw, Send, Share2, Trash2, TriangleAlert,
+  ArrowLeft, ArrowRight, BarChart3, Check, ClipboardCopy, FileText, Loader2, RefreshCw, Send, Share2, Trash2, TriangleAlert,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -53,74 +53,103 @@ function TopBar({ onHome, active }) {
 
 /* ====================== Главная ====================== */
 const ALERTS = [
-  { tone: 'bad', t: 'Покупатели задолжали на 339 млн ₽ больше, чем в начале квартала', b: '69 % роста — у Вектор-Торг: долг вырос с 95 до 330 млн ₽, главный должник — ООО «Меридиан». Основано на дебиторке на 30.06 и 30.09.', acts: [{ l: 'Разобраться', q: 'q1', primary: true }, { l: 'Кто ещё зависит', q: 'q5' }] },
-  { tone: 'bad', t: '49 млн ₽ налогов заплачено с опозданием, пени — 2,7 млн ₽', b: 'Опоздали Вектор-Торг и Вектор-Строй. Основано на данных о налогах и их уплате за III кв.', acts: [{ l: 'Посмотреть причины', q: 'q4' }] },
-  { tone: 'warn', t: 'Вектор-Агро: нет данных за сентябрь', b: 'По III кварталу есть только июль и август, поэтому в сравнениях кварталов Агро показываем отдельно.', acts: [{ l: 'Запросить данные', req: 'Вектор-Агро' }] },
-  { tone: 'warn', t: 'Вектор-Логистик: данные устарели на 12 дней', b: 'Последнее обновление — 24.11.2026. Выводы с этими цифрами помечаем.', acts: [{ l: 'Запросить обновление', req: 'Вектор-Логистик' }] },
+  { tone: 'bad', t: '339 млн ₽ выручки не пришли деньгами', sub: 'Долг покупателей вырос, 69 % — у Вектор-Торг. Главный должник — ООО «Меридиан»', src: 'Основано на дебиторке на 30.06 и 30.09', acts: [{ l: 'Разобраться', q: 'q1', primary: true }, { l: 'Кто ещё зависит', q: 'q5' }] },
+  { tone: 'bad', t: '49 млн ₽ налогов уплачено с опозданием', sub: 'Пени — 2,7 млн ₽. Опоздали Вектор-Торг и Вектор-Строй', src: 'Основано на налогах к уплате и уплаченных за III кв.', acts: [{ l: 'Посмотреть причины', q: 'q4', primary: true }] },
+  { tone: 'warn', t: 'Вектор-Агро: нет данных за сентябрь', sub: 'В сравнениях кварталов Агро показываем отдельно', src: 'По III кварталу есть только июль и август', acts: [{ l: 'Запросить данные', req: 'Вектор-Агро' }] },
+  { tone: 'warn', t: 'Вектор-Логистик: данные устарели на 12 дней', sub: 'Выводы с этими цифрами помечаем', src: 'Последнее обновление — 24.11.2026', acts: [{ l: 'Запросить обновление', req: 'Вектор-Логистик' }] },
 ]
+
+function SectionHead({ title, count, desc, action }) {
+  return (
+    <div className="flex items-end gap-4 mb-4">
+      <div className="flex-1">
+        <h2 className="text-base font-bold">{title}{count != null && <span className="text-muted-foreground font-medium"> {count}</span>}</h2>
+        {desc && <p className="text-[13px] text-muted-foreground mt-1">{desc}</p>}
+      </div>
+      {action}
+    </div>
+  )
+}
+
+function Signals({ onAsk }) {
+  const [all, setAll] = React.useState(false)
+  const hidden = ALERTS.filter(a => a.tone !== 'bad').length
+  const list = all ? ALERTS : ALERTS.filter(a => a.tone === 'bad')
+  return (
+    <section className="mt-12 alerts">
+      <SectionHead title="Обратите внимание" desc="Сигналы показывают отклонения и их причины. Решение о действиях принимаете вы."
+        action={<Button variant="link" size="sm" className="h-auto p-0" onClick={() => setAll(!all)}>{all ? 'Свернуть' : `Показать ещё ${hidden}`}</Button>} />
+      <div className="grid grid-cols-2 gap-4">
+        {list.map(a => (
+          <Card key={a.t} className="signal py-4 gap-0 px-5" title={a.src}>
+            <div className="flex items-start gap-2.5">
+              <span className={cn('size-2 rounded-full mt-2 flex-none', a.tone === 'bad' ? 'bg-destructive' : 'bg-warning')} />
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold leading-snug">{a.t}</div>
+                <p className="text-[13px] text-muted-foreground mt-1">{a.sub}</p>
+                <div className="flex items-center gap-4 mt-3">
+                  {a.acts.map(x => (
+                    <Button key={x.l} variant="link" size="sm" className={cn('h-auto p-0 has-[>svg]:px-0', !x.primary && 'text-foreground/70')}
+                      onClick={() => x.q ? onAsk(x.q) : toast(`Запрос на обновление данных «${x.req}» отправлен ответственному за учёт.`)}>
+                      {x.l}{x.primary && <ArrowRight />}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 function Home({ saved, newId, onAsk, onAskFree, onOpen, homeMsg }) {
   const [q, setQ] = React.useState('')
   return (
     <div className="flex-1 overflow-auto bg-muted/40">
-      <div className="max-w-[1180px] mx-auto px-10 pt-9 pb-16">
-        <h1 className="text-[26px] font-bold tracking-tight mb-5">Здравствуйте, что хотите узнать о финансах?</h1>
+      <div className="max-w-[1180px] mx-auto px-10 pt-12 pb-20">
+        <h1 className="text-[26px] font-bold tracking-tight mb-6">Здравствуйте, что хотите узнать о финансах?</h1>
         <form onSubmit={e => { e.preventDefault(); onAskFree(q) }} className="flex gap-2 rounded-xl border-[1.5px] border-input bg-background p-1.5 pl-4 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15">
           <input id="ask" value={q} onChange={e => setQ(e.target.value)} placeholder="Например: сравни выручку группы за II и III кварталы" autoComplete="off" className="flex-1 bg-transparent outline-none text-base" />
           <Button type="submit" size="lg">Узнать</Button>
         </form>
-        <p className="text-[13.5px] text-muted-foreground mt-2.5">Задайте вопрос своими словами — ассистент подберёт ответ и покажет, на каких данных основан каждый вывод.</p>
-        {homeMsg && <Alert variant="warning" className="mt-3"><TriangleAlert /><AlertDescription className="text-warning-foreground">{homeMsg}</AlertDescription></Alert>}
-        <div className="flex flex-wrap gap-2 mt-4">
+        <p className="text-[13.5px] text-muted-foreground mt-3">Задайте вопрос своими словами — ассистент подберёт ответ и покажет, на каких данных основан каждый вывод.</p>
+        {homeMsg && <Alert variant="warning" className="mt-4"><TriangleAlert /><AlertDescription className="text-warning-foreground">{homeMsg}</AlertDescription></Alert>}
+        <div className="flex flex-wrap gap-2 mt-5">
           {QS.map(x => <Button key={x.id} data-q={x.id} variant="outline" size="sm" title={x.text} className="rounded-full font-normal text-[13px] q-chip" onClick={() => onAsk(x.id)}>{x.chip}</Button>)}
         </div>
 
-        <div className="grid grid-cols-[1fr_420px] gap-6 mt-8 items-start">
-          <div className="space-y-6">
-            <section>
-              <h2 className="text-[15px] font-bold mb-2.5">Мои отчёты <span className="text-muted-foreground font-medium">{saved.length}</span></h2>
-              <Card className="py-0 gap-0 overflow-hidden">
-                {saved.length === 0 && (
-                  <div className="flex items-center gap-3 p-4 text-[13px] text-muted-foreground">
-                    <span className="size-9 rounded-lg bg-accent text-primary grid place-items-center flex-none"><BarChart3 className="size-4" /></span>
-                    <span>Здесь появятся ваши отчёты. Задайте вопрос и нажмите <b className="text-foreground">«Сохранить как отчёт»</b> — он будет обновляться вместе с данными.</span>
-                  </div>
-                )}
-                {saved.map((r, i) => (
-                  <button key={r.id} onClick={() => onOpen(r.id)} className={cn('report-row flex items-center gap-3.5 w-full text-left px-4 py-3 hover:bg-muted/60 cursor-pointer', i && 'border-t', r.id === newId && 'bg-accent/60 flash')}>
-                    <span className="size-9 rounded-lg bg-accent text-primary grid place-items-center flex-none"><BarChart3 className="size-4" /></span>
-                    <span className="flex-1 min-w-0"><span className="block font-semibold">{r.name}</span><span className="block text-[12.5px] text-muted-foreground">{r.auto ? 'Обновляется при поступлении данных' : 'Без автообновления'} · создан {r.created}{r.rec.length ? ' · доступ: ' + r.rec.join(', ') : ''}</span></span>
-                    {r.id === newId && <Badge variant="info">Новый</Badge>}
-                    <Badge variant="secondary">Мой</Badge>
-                  </button>
-                ))}
-              </Card>
-            </section>
-            <section>
-              <h2 className="text-[15px] font-bold mb-2.5">Типовые отчёты <span className="text-muted-foreground font-medium">{TYPICAL.length}</span></h2>
-              <Card className="py-0 gap-0 overflow-hidden">
-                {TYPICAL.map((r, i) => (
-                  <button key={r.n} onClick={() => toast('Типовые отчёты открываются в текущей системе отчётности — без изменений.')} className={cn('flex items-center gap-3.5 w-full text-left px-4 py-3 hover:bg-muted/60 cursor-pointer', i && 'border-t')}>
-                    <span className="size-9 rounded-lg bg-secondary text-muted-foreground grid place-items-center flex-none"><FileText className="size-4" /></span>
-                    <span className="flex-1"><span className="block font-semibold">{r.n}</span><span className="block text-[12.5px] text-muted-foreground">{r.d}</span></span>
-                    <Badge variant="secondary">Типовой</Badge>
-                  </button>
-                ))}
-              </Card>
-            </section>
-          </div>
+        <Signals onAsk={onAsk} />
+
+        <div className="grid grid-cols-2 gap-6 mt-12 items-start">
           <section>
-            <h2 className="text-[15px] font-bold">Обратите внимание</h2>
-            <p className="text-[13px] text-muted-foreground mt-0.5 mb-2.5">Сигналы показывают отклонения и их причины. Решение о действиях принимаете вы.</p>
-            <Card className="py-0 gap-0 overflow-hidden alerts">
-              {ALERTS.map((a, i) => (
-                <div key={a.t} className={cn('p-4', i && 'border-t')}>
-                  <div className="flex gap-2.5"><span className={cn('size-2 rounded-full mt-1.5 flex-none', a.tone === 'bad' ? 'bg-destructive' : 'bg-warning')} /><div className="font-semibold leading-snug">{a.t}</div></div>
-                  <p className="text-[12.5px] text-muted-foreground mt-1 mb-2.5 ml-[18px]">{a.b}</p>
-                  <div className="flex gap-1.5 ml-[18px]">
-                    {a.acts.map(x => <Button key={x.l} size="sm" variant={x.primary ? 'default' : 'outline'} onClick={() => x.q ? onAsk(x.q) : toast(`Запрос на обновление данных «${x.req}» отправлен ответственному за учёт.`)}>{x.l}</Button>)}
-                  </div>
+            <SectionHead title="Мои отчёты" count={saved.length} />
+            <Card className="py-0 gap-0 overflow-hidden">
+              {saved.length === 0 && (
+                <div className="flex items-center gap-3.5 px-5 py-4 text-[13px] text-muted-foreground">
+                  <span className="size-9 rounded-lg bg-accent text-primary grid place-items-center flex-none"><BarChart3 className="size-4" /></span>
+                  <span>Здесь появятся ваши отчёты. Задайте вопрос и нажмите <b className="text-foreground">«Сохранить как отчёт»</b> — он будет обновляться вместе с данными.</span>
                 </div>
+              )}
+              {saved.map((r, i) => (
+                <button key={r.id} onClick={() => onOpen(r.id)} className={cn('report-row flex items-center gap-3.5 w-full text-left px-5 py-3.5 hover:bg-muted/60 cursor-pointer', i && 'border-t', r.id === newId && 'bg-accent/60 flash')}>
+                  <span className="size-9 rounded-lg bg-accent text-primary grid place-items-center flex-none"><BarChart3 className="size-4" /></span>
+                  <span className="flex-1 min-w-0"><span className="block font-semibold">{r.name}</span><span className="block text-[12.5px] text-muted-foreground mt-0.5">{r.auto ? 'Обновляется при поступлении данных' : 'Без автообновления'} · создан {r.created}{r.rec.length ? ' · доступ: ' + r.rec.join(', ') : ''}</span></span>
+                  {r.id === newId && <Badge variant="info">Новый</Badge>}
+                  <Badge variant="secondary">Мой</Badge>
+                </button>
+              ))}
+            </Card>
+          </section>
+          <section>
+            <SectionHead title="Типовые отчёты" count={TYPICAL.length} />
+            <Card className="py-0 gap-0 overflow-hidden">
+              {TYPICAL.map((r, i) => (
+                <button key={r.n} onClick={() => toast('Типовые отчёты открываются в текущей системе отчётности — без изменений.')} className={cn('flex items-center gap-3.5 w-full text-left px-5 py-3.5 hover:bg-muted/60 cursor-pointer', i && 'border-t')}>
+                  <span className="size-9 rounded-lg bg-secondary text-muted-foreground grid place-items-center flex-none"><FileText className="size-4" /></span>
+                  <span className="flex-1 min-w-0"><span className="block font-semibold">{r.n}</span><span className="block text-[12.5px] text-muted-foreground mt-0.5">{r.d}</span></span>
+                </button>
               ))}
             </Card>
           </section>
@@ -131,14 +160,26 @@ function Home({ saved, newId, onAsk, onAskFree, onOpen, homeMsg }) {
 }
 
 /* ====================== Тело ответа (общий макет для 5 вопросов) ====================== */
-function EvButton({ ev, onEv }) {
+const plural = n => n === 1 ? 'оговорка' : 'оговорки'
+function warnShort(w) {
+  if (/Вектор-Агро/.test(w)) return 'Вектор-Агро — нет сентября'
+  if (/Вектор-Логистик/.test(w)) return 'Вектор-Логистик — данные устарели'
+  if (/Вектор-Пром/.test(w)) return /не включён/.test(w) ? 'Вектор-Пром — разовый платёж не учтён' : 'Вектор-Пром — разовый платёж учтён'
+  return strip(w)
+}
+/* Оговорки по данным — одна строка, подробности по кнопке */
+function DataNotes({ warns }) {
+  const [open, setOpen] = React.useState(false)
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon-sm" className="text-muted-foreground absolute right-2 top-2" onClick={() => onEv(ev)} aria-label="На чём основано"><Info /></Button>
-      </TooltipTrigger>
-      <TooltipContent>На чём основано</TooltipContent>
-    </Tooltip>
+    <Alert variant="warning" className="data-notes py-3"><TriangleAlert className="text-warning" />
+      <AlertDescription className="text-warning-foreground block">
+        <div className="flex items-center gap-4">
+          <span className="flex-1"><b>{warns.length} {plural(warns.length)} по данным:</b> {warns.map(warnShort).join(' · ')}</span>
+          <Button variant="link" size="sm" className="h-auto p-0 text-warning-foreground underline underline-offset-4" onClick={() => setOpen(!open)}>{open ? 'Скрыть' : 'Подробнее'}</Button>
+        </div>
+        {open && <div className="mt-2.5 pt-2.5 border-t border-warning/25 space-y-1.5">{warns.map((w, i) => <Rich key={i} as="p" html={w} />)}</div>}
+      </AlertDescription>
+    </Alert>
   )
 }
 
@@ -168,12 +209,8 @@ function AnswerBody({ A, qid, onEv, onAsk, taken, onTake, flashKey }) {
     copyText(t); toast('Краткий ответ скопирован вместе с оговорками о данных')
   }
   return (
-    <div key={flashKey} className={cn('space-y-4 rounded-xl', flashKey && 'flash')}>
-      {warns.length > 0 && (
-        <Alert variant="warning"><TriangleAlert className="text-warning" />
-          <AlertDescription className="text-warning-foreground gap-1">{warns.map((w, i) => <Rich key={i} as="p" html={w} />)}</AlertDescription>
-        </Alert>
-      )}
+    <div key={flashKey} className={cn('space-y-6 rounded-xl', flashKey && 'flash')}>
+      {warns.length > 0 && <DataNotes warns={warns} />}
 
       <Card className="border-l-4 border-l-primary summary">
         <CardHeader>
@@ -188,13 +225,15 @@ function AnswerBody({ A, qid, onEv, onAsk, taken, onTake, flashKey }) {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-4 gap-4">
         {A.kpis.map((k, i) => (
-          <Card key={i} className="relative py-4 gap-1 kpi">
-            <EvButton ev={k.ev} onEv={onEv} />
+          <Card key={i} role="button" tabIndex={0} title="Нажмите, чтобы увидеть, на чём основано"
+            onClick={() => onEv(k.ev)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEv(k.ev) } }}
+            className="kpi group relative py-4 gap-1 cursor-pointer transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <ArrowRight aria-hidden className="absolute right-3.5 top-4 size-4 text-primary opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100" />
             <CardContent className="px-4">
-              <div className="text-[12.5px] text-muted-foreground pr-7">{k.l}</div>
-              <div className={cn('text-2xl font-bold tracking-tight mt-0.5', k.tone === 'bad' && 'text-destructive')}>{k.v}{k.u && <small className="text-sm font-medium text-muted-foreground"> {k.u}</small>}</div>
+              <div className="text-[12.5px] text-muted-foreground pr-6">{k.l}</div>
+              <div className={cn('kpi-v text-2xl font-bold tracking-tight mt-1', k.tone === 'bad' && 'text-destructive')}>{k.v}{k.u && <small className="text-sm font-medium text-muted-foreground"> {k.u}</small>}</div>
               <div className="text-[12.5px] text-foreground/75">{k.s}</div>
             </CardContent>
           </Card>
@@ -213,13 +252,13 @@ function AnswerBody({ A, qid, onEv, onAsk, taken, onTake, flashKey }) {
       </Card>
 
       <Card className="gap-0 py-0 findings">
-        <CardHeader className="py-4"><CardTitle className="text-[15px]">Выводы</CardTitle></CardHeader>
+        <CardHeader className="pt-5 pb-4"><CardTitle className="text-[15px]">Выводы</CardTitle><CardDescription>Без отметки — посчитано по данным учёта.</CardDescription></CardHeader>
         {A.findings.map((f, i) => (
-          <div key={i} className="fnd flex gap-3.5 items-start px-5 py-3 border-t">
+          <div key={i} className="fnd flex gap-3.5 items-start px-6 py-4 border-t">
             <span className={cn('size-6 rounded-full grid place-items-center text-xs font-bold flex-none mt-px', f.tone === 'bad' ? 'bg-destructive/10 text-destructive' : f.tone === 'warn' ? 'bg-warning/15 text-warning-foreground' : 'bg-secondary text-secondary-foreground')}>{i + 1}</span>
             <div className="flex-1">
               <Rich html={f.t} />
-              <div className="mt-1"><Badge variant={f.k === 'Оговорка по данным' ? 'warning' : 'secondary'}>{f.k}</Badge></div>
+              {f.k !== 'Посчитано по данным учёта' && <div className="mt-1.5"><Badge variant={f.k === 'Оговорка по данным' ? 'warning' : 'secondary'}>{f.k}</Badge></div>}
             </div>
             <Button variant="ghost" size="sm" className="text-primary flex-none" onClick={() => onEv(f.ev)}>На чём основано <ArrowRight /></Button>
           </div>
@@ -228,14 +267,14 @@ function AnswerBody({ A, qid, onEv, onAsk, taken, onTake, flashKey }) {
 
       {A.options && (
         <Card className="gap-0 py-0 border-primary/25" id="opts">
-          <CardHeader className="pt-4 pb-3">
+          <CardHeader className="pt-5 pb-4">
             <CardTitle className="text-[15px] flex items-center gap-2">Варианты действий <Badge variant="info">Решение за вами</Badge></CardTitle>
             <CardDescription>Ассистент предлагает варианты и показывает, на чём они основаны. Выбор за вами: у ассистента нет данных о марже, условиях договора и планах по этому клиенту.</CardDescription>
           </CardHeader>
           {A.options.map(op => (
-            <div key={op.id} className="grid grid-cols-[1fr_250px] gap-4 px-5 py-4 border-t">
+            <div key={op.id} className="grid grid-cols-[1fr_250px] gap-4 px-6 py-5 border-t">
               <div>
-                <div className="font-bold mb-1.5">{op.t}</div>
+                <div className="font-bold mb-2.5">{op.t}</div>
                 <dl className="grid grid-cols-[96px_1fr] gap-x-2.5 gap-y-1 text-[13px]">
                   <dt className="text-muted-foreground">Основание</dt><dd><Rich html={op.why} /> <Button variant="link" className="h-auto p-0 text-[13px]" onClick={() => onEv(op.ev)}>данные</Button></dd>
                   <dt className="text-muted-foreground">Эффект</dt><dd>{op.eff}</dd>
@@ -260,7 +299,7 @@ function AnswerBody({ A, qid, onEv, onAsk, taken, onTake, flashKey }) {
           </CardContent>
         </Card>
       )}
-      <Rich as="p" className="text-[12.5px] text-muted-foreground px-1" html={A.method} />
+      <Rich as="p" className="text-[12.5px] text-muted-foreground px-1 pt-2" html={A.method} />
     </div>
   )
 }
@@ -285,12 +324,12 @@ function DialogPanel({ msgs, busy, chips, onSend }) {
         <div ref={end} />
       </div>
       {chips && (
-        <div className="px-5 pt-2.5 border-t flex flex-wrap gap-1.5">
-          <div className="w-full text-[11.5px] text-muted-foreground font-semibold">Подсказки</div>
+        <div className="px-5 pt-3.5 border-t flex flex-wrap gap-1.5">
+          <div className="w-full text-[11.5px] text-muted-foreground font-semibold mb-1">Подсказки</div>
           {chips.map(c => <Button key={c} variant="outline" size="sm" className="rounded-full font-normal h-7 text-[12.5px] d-chip" onClick={() => send(c)}>{c}</Button>)}
         </div>
       )}
-      <form className="px-5 pt-2.5 pb-4 flex gap-2" onSubmit={e => { e.preventDefault(); send(v) }}>
+      <form className="px-5 pt-3.5 pb-4 flex gap-2" onSubmit={e => { e.preventDefault(); send(v) }}>
         <Input id="refine" value={v} onChange={e => setV(e.target.value)} disabled={busy} placeholder="Например: только торговые компании" autoComplete="off" className="h-10" />
         <Button type="submit" size="icon" className="size-10" disabled={busy} aria-label="Отправить"><Send /></Button>
       </form>
@@ -452,7 +491,7 @@ export default function App() {
     timer.current = setTimeout(() => {
       const A = BUILD[id](defaults(id)); const w = (A.warns || []).filter(Boolean).length
       setLoading(false)
-      setMsgs(m => [...m, { w: 's', t: 'Готово. У каждого вывода есть кнопка «На чём основано» — там исходные цифры.' + (w ? ` Оговорок по данным: ${w}, они в жёлтом блоке.` : '') + ' Что уточнить?' }])
+      setMsgs(m => [...m, { w: 's', t: 'Готово. Нажмите на вывод или показатель, чтобы увидеть исходные цифры.' + (w ? ` Оговорок по данным: ${w}, они в жёлтой строке над ответом.` : '') + ' Что уточнить?' }])
     }, 1200)
   }
   const askFree = v => {
@@ -504,15 +543,15 @@ export default function App() {
       <div className="flex-1 flex min-h-0">
         <main key={qid} className="flex-1 min-w-0 overflow-auto bg-muted/40">
           {loading ? <LoadingView qid={qid} /> : (
-            <div className="max-w-[1000px] mx-auto px-10 pt-7 pb-16">
-              <Button variant="link" className="h-auto p-0 mb-2 text-[13px]" onClick={goHome}><ArrowLeft />Отчёты</Button>
-              <div className="flex items-start gap-5 mb-3 anshead">
+            <div className="max-w-[1000px] mx-auto px-10 pt-8 pb-20">
+              <Button variant="link" className="h-auto p-0 mb-4 text-[13px]" onClick={goHome}><ArrowLeft />Отчёты</Button>
+              <div className="flex items-start gap-5 mb-2 anshead">
                 <h1 className="text-[22px] font-bold leading-snug tracking-tight flex-1">{A.title}</h1>
                 {existing && justSaved === k
                   ? <div className="flex items-center gap-2"><Badge variant="success" className="py-1"><Check />Сохранено в «Мои отчёты»</Badge><Button variant="outline" onClick={() => openReport(existing.id)}>Открыть отчёт</Button></div>
                   : <div className="flex items-center gap-3">{existing && <Button variant="link" className="p-0 h-auto" onClick={() => openReport(existing.id)}>Такой отчёт уже есть — открыть</Button>}<Button onClick={openSave} data-a="save">Сохранить как отчёт</Button></div>}
               </div>
-              <div className="flex flex-wrap items-center gap-2 mb-4 text-[13px] text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2 mb-6 text-[13px] text-muted-foreground">
                 <span>{A.scope}</span>
                 {lb.map(l => <Badge key={l} variant="info">{l}</Badge>)}
                 {lb.length > 0 && <Button variant="link" className="h-auto p-0 text-[13px]" onClick={() => refine('Сбросить уточнения')}>Сбросить</Button>}
@@ -529,10 +568,10 @@ export default function App() {
     content = (
       <div className="flex-1 flex min-h-0">
         <main key={report.id} className="flex-1 min-w-0 overflow-auto bg-muted/40">
-          <div className="max-w-[1040px] mx-auto px-10 pt-7 pb-16">
-            <div className="text-[13px] text-muted-foreground mb-2"><Button variant="link" className="h-auto p-0 text-[13px]" onClick={goHome}><ArrowLeft />Отчёты</Button> / Мои отчёты</div>
-            <div className="flex items-start gap-4 mb-3"><h1 className="text-[22px] font-bold leading-snug tracking-tight flex-1">{report.name}</h1><Badge variant="info">Мой отчёт</Badge></div>
-            <div className="flex flex-wrap items-center gap-2 mb-4 text-[13px] text-muted-foreground"><span>Вопрос: «{qText(report.qid).text}»</span>{lb.map(l => <Badge key={l} variant="info">{l}</Badge>)}</div>
+          <div className="max-w-[1040px] mx-auto px-10 pt-8 pb-20">
+            <div className="text-[13px] text-muted-foreground mb-4"><Button variant="link" className="h-auto p-0 text-[13px]" onClick={goHome}><ArrowLeft />Отчёты</Button> / Мои отчёты</div>
+            <div className="flex items-start gap-4 mb-2"><h1 className="text-[22px] font-bold leading-snug tracking-tight flex-1">{report.name}</h1><Badge variant="info">Мой отчёт</Badge></div>
+            <div className="flex flex-wrap items-center gap-2 mb-6 text-[13px] text-muted-foreground"><span>Вопрос: «{qText(report.qid).text}»</span>{lb.map(l => <Badge key={l} variant="info">{l}</Badge>)}</div>
             <AnswerBody A={A} qid={report.qid} {...bodyProps} />
           </div>
         </main>
