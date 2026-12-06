@@ -76,10 +76,10 @@ function Signals({ onAsk }) {
   const hidden = ALERTS.filter(a => a.tone !== 'bad').length
   const list = all ? ALERTS : ALERTS.filter(a => a.tone === 'bad')
   return (
-    <section className="mt-12 alerts">
+    <section className="alerts">
       <SectionHead title="Обратите внимание" desc="Сигналы показывают отклонения и их причины. Решение о действиях принимаете вы."
         action={<Button variant="link" size="sm" className="h-auto p-0" onClick={() => setAll(!all)}>{all ? 'Свернуть' : `Показать ещё ${hidden}`}</Button>} />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid gap-3">
         {list.map(a => (
           <Card key={a.t} className="signal py-4 gap-0 px-5" title={a.src}>
             <div className="flex items-start gap-2.5">
@@ -109,7 +109,7 @@ function Home({ saved, newId, onAsk, onAskFree, onOpen, homeMsg }) {
   return (
     <div className="flex-1 overflow-auto bg-muted/40">
       <div className="max-w-[1180px] mx-auto px-10 pt-12 pb-20">
-        <h1 className="text-[26px] font-bold tracking-tight mb-6">Здравствуйте, что хотите узнать о финансах?</h1>
+        <h1 className="text-[26px] font-bold tracking-tight mb-8">Здравствуйте, что хотите узнать о финансах?</h1>
         <form onSubmit={e => { e.preventDefault(); onAskFree(q) }} className="flex gap-2 rounded-xl border-[1.5px] border-input bg-background p-1.5 pl-4 focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15">
           <input id="ask" value={q} onChange={e => setQ(e.target.value)} placeholder="Например: сравни выручку группы за II и III кварталы" autoComplete="off" className="flex-1 bg-transparent outline-none text-base" />
           <Button type="submit" size="lg">Узнать</Button>
@@ -120,9 +120,9 @@ function Home({ saved, newId, onAsk, onAskFree, onOpen, homeMsg }) {
           {QS.map(x => <Button key={x.id} data-q={x.id} variant="outline" size="sm" title={x.text} className="rounded-full font-normal text-[13px] q-chip" onClick={() => onAsk(x.id)}>{x.chip}</Button>)}
         </div>
 
-        <Signals onAsk={onAsk} />
-
-        <div className="grid grid-cols-2 gap-6 mt-12 items-start">
+        <div className="grid grid-cols-2 gap-8 mt-12 items-start">
+          <Signals onAsk={onAsk} />
+          <div className="space-y-10">
           <section>
             <SectionHead title="Мои отчёты" count={saved.length} />
             <Card className="py-0 gap-0 overflow-hidden">
@@ -153,6 +153,7 @@ function Home({ saved, newId, onAsk, onAskFree, onOpen, homeMsg }) {
               ))}
             </Card>
           </section>
+          </div>
         </div>
       </div>
     </div>

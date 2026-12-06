@@ -57,7 +57,7 @@
 /* ---------- Документ (вне прототипа) ---------- */
 :root{--ink:#14171c;--ink2:#3d4450;--mut:#6b7280;--line:#e4e7ec;--line2:#eef0f3;--pri:#2f5bea;--pri-bg:#eef2fe}
 body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#e9ebef;min-width:1480px;margin:0}
-.doc h1,.doc h2,.doc h3,.doc h4{margin:0}
+.doc :is(h1,h2,h3,h4):not(.frame *){margin:0}
 .paper ul{list-style:disc}.paper ol{list-style:decimal}
 .doc code{font-family:ui-monospace,Menlo,monospace;font-size:12px}
 /* ---------- документ ---------- */
