@@ -560,7 +560,7 @@ function hbars(cfg){
    var col=(it.colors&&it.colors[j])||s.color;
    g+='<rect x="'+Math.min(X(0),X(v))+'" y="'+yy+'" width="'+Math.max(2,Math.abs(X(v)-X(0)))+'" height="'+bh+'" rx="3" fill="'+col+'"><title>'+esc(it.label)+' · '+s.name+': '+f(v)+'</title></rect>';
    var txt=f(v)+(gh!=null?'  ·  с разовым платежом '+f(gh):'')+(it.tail&&j===ns-1?it.tail:'');
-   g+='<text x="'+(v>=0?end+6:end-6)+'" y="'+(yy+bh-3)+'" class="vl" text-anchor="'+(v>=0?'start':'end')+'">'+esc(txt)+'</text>';
+   g+='<text x="'+(v>=0?end+6:X(0)+6)+'" y="'+(yy+bh-3)+'" class="vl" text-anchor="start">'+esc(txt)+'</text>';
   });
   y+=blockH+rg;
  });
@@ -989,6 +989,7 @@ function answer(){
 function curKey(){return S.qid+'|'+JSON.stringify(S.o)}
 function saveCtl(){
  var k=curKey(),r=S.saved.filter(function(x){return x.key===k})[0];
+ if(r&&S.justSaved!==k)return '<div class="savedst"><button class="link" data-a="open" data-id="'+r.id+'" title="'+esc(r.name)+'">Такой отчёт уже есть — открыть</button><button class="btn pri" data-a="save">Сохранить как отчёт</button></div>';
  if(r)return '<div class="savedst"><span class="tag ok">✓ Сохранено в «Мои отчёты»</span><button class="btn" data-a="open" data-id="'+r.id+'">Открыть отчёт</button></div>';
  return '<button class="btn pri" data-a="save">Сохранить как отчёт</button>';
 }
@@ -1066,7 +1067,7 @@ function toast(t,a,al){S.toast={t:t,a:a,al:al};clearTimeout(tt);tt=setTimeout(fu
 /* ================== ДЕЙСТВИЯ ================== */
 function ask(qid,userText){
  var q=QS.filter(function(x){return x.id===qid})[0];
- S.screen='answer';S.qid=qid;S.o=defaults(qid);S.msgs=[{w:'u',t:esc(userText||q.text)}];S.loading=true;S.reset=true;S.drawer=null;S.homeMsg=null;
+ S.screen='answer';S.qid=qid;S.o=defaults(qid);S.justSaved=null;S.toast=null;S.msgs=[{w:'u',t:esc(userText||q.text)}];S.loading=true;S.reset=true;S.drawer=null;S.homeMsg=null;
  render();
  setTimeout(function(){
   S.loading=false;
@@ -1079,10 +1080,13 @@ function ask(qid,userText){
 function doRefine(text){
  if(!text||!text.trim())return;
  S.msgs.push({w:'u',t:esc(text)});
+ S.lastSum=strip(BUILD[S.qid](S.o).summary);
  var res=refine(text);
  if(res.go){S.msgs.push({w:'s',t:res.r});render();var keepMsgs=S.msgs.slice();setTimeout(function(){ask(res.go,QS.filter(function(x){return x.id===res.go})[0].text)},500);return}
  if(res.no){S.msgs.push({w:'s',t:res.r,no:true});render();return}
  var A=BUILD[S.qid](S.o);
+ if(strip(A.summary)===S.lastSum){S.msgs.push({w:'s',t:res.r});S.flash=true;render();return}
+ S.lastSum=strip(A.summary);
  S.msgs.push({w:'s',t:res.r+' <br><br><b>Обновлённый ответ:</b> '+strip(A.summary).split('. ')[0].replace(/\.+$/,'')+'.'});
  S.flash=true;render();
 }
@@ -1090,7 +1094,7 @@ function doRefine(text){
 app.addEventListener('click',function(e){
  var el=e.target.closest('[data-a]');if(!el)return;
  var a=el.dataset.a;
- if(a==='home'){S.screen='home';S.drawer=null;S.modal=null;S.reset=true;render()}
+ if(a==='home'){S.screen='home';S.toast=null;S.drawer=null;S.modal=null;S.reset=true;render()}
  else if(a==='ask'){ask(el.dataset.q)}
  else if(a==='askfree'){var v=$('#ask').value.trim();if(!v){S.homeMsg='Введите вопрос или выберите подсказку ниже.';render();return}var q=matchQ(v);if(q)ask(q,v);else{S.homeMsg='В прототипе доступны 5 вопросов финансового директора — выберите одну из подсказок ниже. В рабочей версии ассистент ответит на любой вопрос по загруженным данным.';render()}}
  else if(a==='ev'){S.drawer=+el.dataset.ev;S.drawerAll=false;S.drawerEv=S.evs[S.drawer];render()}
@@ -1106,9 +1110,9 @@ app.addEventListener('click',function(e){
   var id='r'+Date.now();
   S.saved.unshift({id:id,key:curKey(),name:nm,qid:S.qid,o:JSON.parse(JSON.stringify(S.o)),created:'06.12.2026',auto:S.modal.auto,rec:S.modal.rec,versions:['06.12.2026 — создан']});persist();
   S.msgs.push({w:'s',t:'Сохранил отчёт «'+esc(nm)+'» в «Мои отчёты»'+(S.modal.auto?' — он обновится, когда поступят данные Вектор-Агро и Вектор-Логистик':'')+'. Можно продолжать уточнять: новый вариант сохраняется отдельно.'});
-  S.modal=null;S.newId=id;toast('Отчёт сохранён в «Мои отчёты» рядом с типовыми','home','Перейти к отчётам');render();
+  S.justSaved=curKey();S.modal=null;S.newId=id;toast('Отчёт сохранён в «Мои отчёты» рядом с типовыми','home','Перейти к отчётам');render();
  }
- else if(a==='open'){S.report=el.dataset.id;S.screen='report';S.reset=true;S.drawer=null;render()}
+ else if(a==='open'){S.toast=null;S.report=el.dataset.id;S.screen='report';S.reset=true;S.drawer=null;render()}
  else if(a==='open-new'){S.report=S.newId;S.screen='report';S.reset=true;S.toast=null;render()}
  else if(a==='copy'){var A2=curA();var t=strip(A2.title)+'\n\n'+strip(A2.summary)+((A2.warns||[]).filter(Boolean).length?'\n\nОговорки о данных:\n— '+(A2.warns||[]).filter(Boolean).map(strip).join('\n— '):'')+'\n\nИсточник: данные учёта компаний группы «Вектор», II–III кв. 2026; состояние на 06.12.2026.';copyText(t);toast('Краткий ответ скопирован вместе с оговорками о данных');render()}
  else if(a==='typical'){toast('Типовые отчёты открываются в текущей системе отчётности — без изменений.');render()}
@@ -1118,7 +1122,7 @@ app.addEventListener('click',function(e){
  else if(a==='untake'){delete S.taken[el.dataset.id];render()}
  else if(a==='refresh'){var r=S.saved.filter(function(x){return x.id===S.report})[0];r.updated='06.12.2026';r.versions=(r.versions||[]);r.versions.unshift('06.12.2026 — проверка: новых данных нет');persist();toast('Новых данных нет: отчёт актуален. Ожидаются данные Вектор-Агро (сентябрь) и Вектор-Логистик.');S.flash=true;render()}
  else if(a==='share'){var r2=S.saved.filter(function(x){return x.id===S.report})[0];toast('Ссылка на отчёт скопирована. Получатели увидят те же данные и основания.');render()}
- else if(a==='todlg'){var r3=S.saved.filter(function(x){return x.id===S.report})[0];S.screen='answer';S.qid=r3.qid;S.o=JSON.parse(JSON.stringify(r3.o));S.msgs=[{w:'s',t:'Открыт отчёт «'+esc(r3.name)+'». Что уточнить?'}];S.reset=true;render()}
+ else if(a==='todlg'){var r3=S.saved.filter(function(x){return x.id===S.report})[0];S.screen='answer';S.qid=r3.qid;S.o=JSON.parse(JSON.stringify(r3.o));S.justSaved=curKey();S.msgs=[{w:'s',t:'Открыт отчёт «'+esc(r3.name)+'». Что уточнить?'}];S.reset=true;render()}
  else if(a==='del'){S.saved=S.saved.filter(function(x){return x.id!==S.report});persist();S.screen='home';S.reset=true;toast('Отчёт удалён');render()}
 });
 app.addEventListener('keydown',function(e){
