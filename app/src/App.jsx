@@ -72,7 +72,7 @@ function Home({ saved, newId, onAsk, onAskFree, onOpen, homeMsg }) {
         <p className="text-[13.5px] text-muted-foreground mt-2.5">Задайте вопрос своими словами — ассистент подберёт ответ и покажет, на каких данных основан каждый вывод.</p>
         {homeMsg && <Alert variant="warning" className="mt-3"><TriangleAlert /><AlertDescription className="text-warning-foreground">{homeMsg}</AlertDescription></Alert>}
         <div className="flex flex-wrap gap-2 mt-4">
-          {QS.map(x => <Button key={x.id} data-q={x.id} variant="outline" size="sm" className="rounded-full h-auto py-1.5 whitespace-normal text-left font-normal text-[13px] max-w-[560px] q-chip" onClick={() => onAsk(x.id)}>{x.text}</Button>)}
+          {QS.map(x => <Button key={x.id} data-q={x.id} variant="outline" size="sm" title={x.text} className="rounded-full font-normal text-[13px] q-chip" onClick={() => onAsk(x.id)}>{x.chip}</Button>)}
         </div>
 
         <div className="grid grid-cols-[1fr_420px] gap-6 mt-8 items-start">
