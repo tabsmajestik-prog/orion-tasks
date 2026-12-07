@@ -42,8 +42,10 @@
 
 /* ---------- Прототип ---------- */
 .frame{width:1440px;height:900px;border:1px solid #d5d9e0;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 12px 40px rgba(20,23,28,.08);background:#fff}
-.howto{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:0 0 12px}
-.howto b{color:var(--ink)}
+.howto{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 20px;padding:0;list-style:none;counter-reset:hw}
+.howto li{counter-increment:hw;background:#fff;border:1px solid var(--line,#e3e6eb);border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.45;color:var(--ink2)}
+.howto li b{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;margin-bottom:6px}
+.howto li b::before{content:counter(hw);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e7edff;color:#2f5bea;font-size:12px;font-weight:700;flex:none}
 #app{height:100%}
 .hatch-swatch{background:repeating-linear-gradient(45deg,#2f5bea 0 2px,#dfe6fb 2px 5px)}
 .rich b{font-weight:650}
@@ -111,3 +113,4 @@ svg .ax{font-size:11px;fill:#9aa1ad}
 svg .vl{font-size:11.5px;fill:#3d4450;font-weight:600}
 /* Цифры одинаковой ширины: разряды встают ровно в показателях, таблицах и графиках */
 .kpi-v,.cause-line,[data-slot=table],.recharts-wrapper text,.frame svg text,.rmeta dd{font-variant-numeric:tabular-nums}
+.sec h2+.lead{margin-top:6px}
